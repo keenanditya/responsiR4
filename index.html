@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsi SIG Dasar</title>
+    <style>
+        /* --- Setup Dasar --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f0f0f; /* Hitam pekat */
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+
+        /* --- Input Field Styles --- */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input[type="number"] {
+            background-color: #1a1a1a;
+            border: 2px solid #333;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            border-radius: 16px;
+            width: 150px;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            -moz-appearance: textfield; /* Ilangin spinner di Firefox */
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* --- Tombol Utama --- */
+        .btn-main {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 123, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .btn-main:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.6);
+        }
+
+        .btn-main:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Popup Overlay (Modal) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            width: 320px;
+            border: 1px solid #333;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .modal-subtext {
+            color: #007bff;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        /* --- Countdown Circle Animation --- */
+        .timer-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timer-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid #333;
+            border-top-color: #007bff;
+            animation: spin 1s linear infinite;
+        }
+
+        .timer-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Responsi SIG Dasar</h1>
+        <p class="subtitle">Masukkan nomor urut presensi kamu</p>
+        
+        <div class="input-group">
+            <input type="number" id="participant-number" placeholder="#" min="1" max="45">
+        </div>
+
+        <button class="btn-main" onclick="validateAndStart()">AMBIL SOAL</button>
+    </div>
+
+    <div class="modal-overlay" id="popup">
+        <div class="modal-content">
+            <div class="modal-title" id="popup-title">Halo Peserta...</div>
+            <div class="modal-subtext">Membuka soal ujianmu!</div>
+            
+            <div class="timer-wrapper">
+                <div class="timer-circle"></div>
+                <div class="timer-number" id="countdown">5</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Lab Geografi &copy; 2025
+    </footer>
+
+    <script>
+        // --- DATABASE LINK DARI CSV ---
+        const examDatabase = {
+            1: "https://drive.google.com/drive/folders/1z-Ewcv8L-SvFaCpCtAP_nuWh7WnE8bBB?usp=sharing",
+            2: "https://drive.google.com/drive/folders/1C7tE9lw3GwuI1BV2oPn7Nz9wZnOgHv98?",
+            3: "https://drive.google.com/drive/folders/1YSecyw_XrEjltKVumorf7DgY53lFrysJ?",
+            4: "https://drive.google.com/drive/folders/1QCKn26dp5KwaTria803a-Pd1GYnSq29U?",
+            5: "https://drive.google.com/drive/folders/1EyLTxxvapn-plbHu6aPIoV_DdQyQdNbp?",
+            6: "https://drive.google.com/drive/folders/1kZGASRvxzoxC8C1WMnaop1zrl92WkCAp?",
+            7: "https://drive.google.com/drive/folders/17YzHvSPwTdJTZmVWzW1Aci5LbmUzt2Cl?usp=drive_link",
+            8: "https://drive.google.com/drive/folders/1Q6IQI-kLj_Kx6-nfhTU33vNOJmO8QD4D?",
+            9: "https://drive.google.com/drive/folders/1vAPS3wDA9PsVP2kiyiTNdb38Rxk5O3Xr?",
+            10: "https://drive.google.com/drive/folders/1Hax_2iezd5sxNKX_XogZaHLOcfq_fpNV?",
+            11: "https://drive.google.com/drive/folders/16Ro7FabPFZ2VGbwg_TKPbOvaXqUduUxF?",
+            12: "https://drive.google.com/drive/folders/14EtmVOOjayhPkdeBvYazsySvyNqLFUQb?",
+            13: "https://drive.google.com/drive/folders/19HWg1Gwy003eIxQE8BiWdGdVx5DOl1Zj?usp=drive_link",
+            14: "https://drive.google.com/drive/folders/1_3Ojyt6egKint_PFZW5aSZKkJT-dc8da?",
+            15: "https://drive.google.com/drive/folders/1xGEiu3qyCz1gh98ikLHNiATPS9b8wPeh?",
+            16: "https://drive.google.com/drive/folders/1z-Ewcv8L-SvFaCpCtAP_nuWh7WnE8bBB?usp=sharing",
+            17: "https://drive.google.com/drive/folders/1C7tE9lw3GwuI1BV2oPn7Nz9wZnOgHv98?",
+            18: "https://drive.google.com/drive/folders/1YSecyw_XrEjltKVumorf7DgY53lFrysJ?",
+            19: "https://drive.google.com/drive/folders/1QCKn26dp5KwaTria803a-Pd1GYnSq29U?",
+            20: "https://drive.google.com/drive/folders/1EyLTxxvapn-plbHu6aPIoV_DdQyQdNbp?",
+            21: "https://drive.google.com/drive/folders/1kZGASRvxzoxC8C1WMnaop1zrl92WkCAp?",
+            22: "https://drive.google.com/drive/folders/17YzHvSPwTdJTZmVWzW1Aci5LbmUzt2Cl?usp=drive_link",
+            23: "https://drive.google.com/drive/folders/1Q6IQI-kLj_Kx6-nfhTU33vNOJmO8QD4D?",
+            24: "https://drive.google.com/drive/folders/1vAPS3wDA9PsVP2kiyiTNdb38Rxk5O3Xr?",
+            25: "https://drive.google.com/drive/folders/1Hax_2iezd5sxNKX_XogZaHLOcfq_fpNV?",
+            26: "https://drive.google.com/drive/folders/16Ro7FabPFZ2VGbwg_TKPbOvaXqUduUxF?",
+            27: "https://drive.google.com/drive/folders/14EtmVOOjayhPkdeBvYazsySvyNqLFUQb?",
+            28: "https://drive.google.com/drive/folders/19HWg1Gwy003eIxQE8BiWdGdVx5DOl1Zj?usp=drive_link",
+            29: "https://drive.google.com/drive/folders/1_3Ojyt6egKint_PFZW5aSZKkJT-dc8da?",
+            30: "https://drive.google.com/drive/folders/1xGEiu3qyCz1gh98ikLHNiATPS9b8wPeh?",
+            31: "https://drive.google.com/drive/folders/1z-Ewcv8L-SvFaCpCtAP_nuWh7WnE8bBB?usp=sharing",
+            32: "https://drive.google.com/drive/folders/1C7tE9lw3GwuI1BV2oPn7Nz9wZnOgHv98?",
+            33: "https://drive.google.com/drive/folders/1YSecyw_XrEjltKVumorf7DgY53lFrysJ?",
+            34: "https://drive.google.com/drive/folders/1QCKn26dp5KwaTria803a-Pd1GYnSq29U?",
+            35: "https://drive.google.com/drive/folders/1EyLTxxvapn-plbHu6aPIoV_DdQyQdNbp?",
+            36: "https://drive.google.com/drive/folders/1kZGASRvxzoxC8C1WMnaop1zrl92WkCAp?",
+            37: "https://drive.google.com/drive/folders/17YzHvSPwTdJTZmVWzW1Aci5LbmUzt2Cl?usp=drive_link",
+            38: "https://drive.google.com/drive/folders/1Q6IQI-kLj_Kx6-nfhTU33vNOJmO8QD4D?",
+            39: "https://drive.google.com/drive/folders/1vAPS3wDA9PsVP2kiyiTNdb38Rxk5O3Xr?",
+            40: "https://drive.google.com/drive/folders/1Hax_2iezd5sxNKX_XogZaHLOcfq_fpNV?",
+            41: "https://drive.google.com/drive/folders/16Ro7FabPFZ2VGbwg_TKPbOvaXqUduUxF?",
+            42: "https://drive.google.com/drive/folders/14EtmVOOjayhPkdeBvYazsySvyNqLFUQb?",
+            43: "https://drive.google.com/drive/folders/19HWg1Gwy003eIxQE8BiWdGdVx5DOl1Zj?usp=drive_link",
+            44: "https://drive.google.com/drive/folders/1_3Ojyt6egKint_PFZW5aSZKkJT-dc8da?",
+            45: "https://drive.google.com/drive/folders/1xGEiu3qyCz1gh98ikLHNiATPS9b8wPeh?"
+        };
+
+        function validateAndStart() {
+            const inputField = document.getElementById('participant-number');
+            const userNumber = parseInt(inputField.value);
+            
+            // Validasi Input
+            if (!userNumber || userNumber < 1 || userNumber > 45) {
+                alert("Nomor urut tidak valid! Masukkan angka 1 sampai 45.");
+                inputField.focus();
+                return;
+            }
+
+            const selectedLink = examDatabase[userNumber];
+
+            if (selectedLink) {
+                startPopupSequence(userNumber, selectedLink);
+            } else {
+                alert("Link untuk nomor ini belum tersedia.");
+            }
+        }
+
+        function startPopupSequence(number, link) {
+            // Update Text Popup
+            document.getElementById('popup-title').innerText = `Halo Peserta No. ${number} ✨`;
+            document.getElementById('popup').classList.add('active');
+
+            // Logic Countdown
+            let timeLeft = 5;
+            const countdownEl = document.getElementById('countdown');
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                countdownEl.innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    window.location.href = link; 
+                }
+            }, 1000);
+        }
+        
+        // Trigger Enter key di input
+        document.getElementById("participant-number").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                validateAndStart();
+            }
+        });
+    </script>
+
+</body>
+</html>
